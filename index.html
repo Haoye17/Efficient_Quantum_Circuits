@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Efficient Quantum Circuits for the Hilbert Transform</title>
+    <meta name="description" content="This paper presents the first efficient quantum circuit implementation for the discrete Hilbert Transform, achieving exponential speedup compared to classical FFT methods. The circuit depth is O(d log N) with size O(d log²N), enabling practical quantum signal processing for non-stationary signal analysis and anomaly detection." />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-accent="blue" data-lang="en">
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__inner">
+          <p class="hero__eyebrow">arXiv:2601.10876v1</p>
+          <h1 class="hero__title">Efficient Quantum Circuits for the Hilbert Transform</h1>
+
+          <div class="author-list">
+            <span class="author-chip">
+              Henry Zhang
+            </span>
+            <span class="author-chip">
+              Joseph Li
+            </span>
+          </div>
+
+          <div class="affiliations">
+            <span><sup>1</sup> IEEE</span>
+          </div>
+
+        </div>
+      </header>
+
+      <main class="main-layout">
+        <section class="panel panel--wide poster-stage poster-panel poster-panel--stacked">
+          <div class="poster-panel__content poster-stage__intro">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Poster</span>
+              <h2>Summary</h2>
+            </div>
+            <p class="abstract">First efficient quantum circuit for the discrete Hilbert Transform with exponential speedup over classical methods.</p>
+
+
+            <div class="section-heading poster-panel__highlights-heading">
+              <span class="section-heading__kicker">Highlights</span>
+            </div>
+            <div class="contribution-grid">
+              <article class="contribution-card">
+                <p>O(d log N) circuit depth, O(d log²N) circuit size</p>
+              </article>
+              <article class="contribution-card">
+                <p>Exponential speedup vs classical O(N^d log N)</p>
+              </article>
+              <article class="contribution-card">
+                <p>Practical applications in power systems and image processing</p>
+              </article>
+            </div>
+          </div>
+          <div class="poster-panel__media poster-stage__poster">
+            <figure class="poster-figure">
+              <img src="media/assets/poster.png" alt="Efficient Quantum Circuits for the Hilbert Transform" />
+            </figure>
+          </div>
+        </section>
+
+
+        <section class="panel prose-panel">
+          <div class="section-heading">
+            <span class="section-heading__kicker">Summary</span>
+            <h2>Abstract</h2>
+          </div>
+          <p class="abstract">This paper presents the first efficient quantum circuit implementation for the discrete Hilbert Transform, achieving exponential speedup compared to classical FFT methods. The circuit depth is O(d log N) with size O(d log²N), enabling practical quantum signal processing for non-stationary signal analysis and anomaly detection.</p>
+
+        </section>
+
+          <section class="panel prose-panel" id="part-a-核心逻辑链与根本价值提炼">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>Part A: 核心逻辑链与根本价值提炼</h2>
+            </div>
+            <div class="prose"></div>
+          </section>
+          <section class="panel prose-panel" id="核心四要素">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>核心四要素</h2>
+            </div>
+            <div class="prose"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>根本问题</strong></td>
+<td>离散希尔伯特变换（Hilbert Transform）作为经典信号处理中的基础算子，在量子计算领域长期缺乏高效实现方案。量子力学的线性性限制了任意态的逐点乘法操作，而经典希尔伯特变换依赖的卷积定理在量子框架下成功概率极低（O(1/N)），导致非平稳信号分析和异常检测等关键应用无法在量子平台上高效实现。</td>
+</tr>
+<tr>
+<td><strong>切入视角</strong></td>
+<td>作者发现希尔伯特变换在频域具有高度结构化特性——仅涉及DC分量移除和符号翻转两个简单操作。通过将"不可能的逐点乘法"问题转化为"结构化相位移位"，并利用后选择（post-selection）机制绕过离散变换的非酉性限制，从而在量子框架下实现指数级加速。</td>
+</tr>
+<tr>
+<td><strong>关键方法</strong></td>
+<td>提出"DC分量隔离+符号位编码"的组合策略：（1）使用多控制X门序列将零频率振幅隔离到辅助量子比特，通过测量实现DC分量移除；（2）对每个寄存器的最高有效位应用Pauli-Z门，在DFT标准频率排序下精确编码符号翻转。该方法仅需O(d log N)深度和O(d log²N)规模的量子电路。</td>
+</tr>
+<tr>
+<td><strong>核心发现</strong></td>
+<td>实现了相比经典FFT方法指数级的量子加速：电路规模从O(N^d log N)降至O(d log²N)，深度仅为O(d log N)。数值仿真显示：1D测试保真度&gt;1-1.5×10⁻¹⁰；电力系统故障检测场景中量子电路仅需1,565个门操作 vs 经典4,915,200次浮点运算；2D图像处理仅需1,590个门操作 vs 经典2.1×10⁸次运算。</td>
+</tr>
+</tbody>
+</table>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="方法公式化">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>方法公式化</h2>
+            </div>
+            <div class="prose"><p><strong>量子希尔伯特变换 = (多维QFT并行 × d维寄存器) + (MCX后选择移除DC分量) + (Pauli-Z最高位符号翻转) + (逆QFT恢复时域)</strong></p>
+<p>或简化为：<strong>QHT(f) = QFT⁻¹ ∘ PhaseFlip ∘ DC_Filter ∘ QFT(f)</strong></p>
+<p>其中关键洞察在于：将经典的"逐点乘法"分解为两个可量子实现的"结构化操作"——DC投影和符号位翻转。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="最终双重总结">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>最终双重总结</h2>
+            </div>
+            <div class="prose"><p><strong>一句话总结（核心价值）</strong>：本文首次实现了离散希尔伯特变换的高效量子电路，通过巧妙利用频域结构化特性将"不可能的逐点乘法"转化为可行的DC分量隔离和符号位编码，在O(d log N)深度内完成经典需要O(N^d log N)操作的变换，为量子信号处理开辟了新方向。</p>
+<p><strong>一句话总结（大白话版）</strong>：想象你要给一张超大的照片做"边缘检测"，传统电脑需要遍历每个像素点做复杂计算，但这篇论文设计了一种神奇的量子"快进键"——利用量子态的特殊结构，不需要逐个处理，而是像开灯一样瞬间完成整个变换，速度提升了亿万倍。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="part-b-深度专业学术速读报告">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>Part B: 深度专业学术速读报告</h2>
+            </div>
+            <div class="prose"></div>
+          </section>
+          <section class="panel prose-panel" id="结构化摘要-structured-abstract">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>结构化摘要 (Structured Abstract)</h2>
+            </div>
+            <div class="prose"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>背景/目标</strong></td>
+<td>随着摩尔定律趋近极限，量子计算成为处理高维数据的关键技术。傅里叶变换和小波变换已有成熟量子实现，但希尔伯特变换——这一在非平稳信号分析、异常检测中比傅里叶变换更强大的基础算子——在量子框架下仍属空白。本研究旨在填补这一空白，提供高效量子实现。</td>
+</tr>
+<tr>
+<td><strong>方法</strong></td>
+<td>提出"DC分量隔离+符号位编码"的组合策略。使用多控制X门序列和后选择机制移除DC分量，通过对寄存器最高有效位应用Pauli-Z门实现频域符号翻转。数据来源包括：（1）标准测试函数f(x)=sin(x)/(1+x⁴)；（2）IEEE数据门户的9端HVDC电网故障数据；（3）1024×1024灰度棋盘图像。</td>
+</tr>
+<tr>
+<td><strong>结果</strong></td>
+<td>理论上证明了电路深度O(d log N)、规模O(d log²N)，相比经典O(N^d log N)实现指数加速。数值验证：（1）1D测试保真度&gt;1-1.5×10⁻¹⁰；（2）电力系统场景量子电路仅需1,565个门操作 vs 经典4,915,200次浮点运算（&gt;3000倍减少）；（3）2D图像处理量子电路1,590个门操作 vs 经典2.1×10⁸次运算（&gt;100,000倍减少）。</td>
+</tr>
+<tr>
+<td><strong>结论</strong></td>
+<td>首次为任意d维离散希尔伯特变换提供了高效量子电路实现，证明相比最佳经典算法可获得高达二次方的端到端加速。该成果拓展了量子信号处理算子族，为电力系统控制、地震信号分析、图像处理等数据密集型应用开辟了量子加速路径。</td>
+</tr>
+</tbody>
+</table>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="1-引言-introduction">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>1. 引言 (Introduction)</h2>
+            </div>
+            <div class="prose"><h3 id="11-research-background-problem-statement">1.1. 研究背景与核心问题 (Research Background &amp; Problem Statement)</h3>
+<p>过去几十年间，高性能计算需求与数据集规模同步爆发式增长，机器学习和大规模高精度模拟的计算成本已达艾字节量级（exascales）。然而，支撑经典计算机的晶体管已接近原子尺度，摩尔定律描述的计算能力可预测增长时代即将终结。量子计算因其指数级数据压缩能力（log₂N个量子比特存储N个数据点）和量子纠缠、叠加态带来的内在并行性，成为高效存储和处理高维数据的解决方案。</p>
+<p>离散傅里叶变换（DFT）和离散小波变换已有成熟的量子类比，被证明作为子程序使用时相比经典对应方法呈指数级加速。近年研究进一步探索了离散三角变换、波原子变换、Mellin变换和曲波变换的量子形式。然而，经典信号分析中最基础的操作之一——希尔伯特变换——在量子计算领域仍基本未被探索。</p>
+<p>希尔伯特变换通过生成与输入相位正交的信号，可用于包络检测、特征提取和相位对齐，广泛应用于电力系统控制、地震学、气候建模等领域。其对任意信号瞬时信息的提取能力比傅里叶变换的全局估计更有用，且不需要小波变换的基函数选择。二维希尔伯特变换可扩展到图像处理中的边缘检测、包络检测和角点检测，三维希尔伯特变换则在地震成像和显微镜技术中有重要应用。</p>
+<p><strong>核心研究问题</strong>：如何在量子计算框架下高效实现离散希尔伯特变换，克服量子力学线性性带来的"逐点乘法不可能"限制？</p>
+<h3 id="12-literature-review-research-gap">1.2. 文献综述与研究缺口 (Literature Review &amp; Research Gap)</h3>
+<p>作者引用的关键文献揭示了量子信号处理领域的发展脉络：</p>
+<ul>
+<li>
+<p><strong>量子傅里叶与小波变换</strong>：Shor（1994）和Li等人（2018）建立了量子傅里叶变换和小波变换的理论基础，证明其作为子程序可提供指数级加速[2][3]。Harrow等人（2009）展示了量子算法在线性方程组求解中的应用[4]。</p>
+</li>
+<li>
+<p><strong>量子信号处理扩展</strong>：Klappenecker和Roetteler（2001）实现了离散余弦变换[8]，Podzorova和Liu（2025）探索波原子变换[9]，Twamley和Milburn（2006）研究Mellin变换[10]，Liu（2009）提出曲波变换[11]。这些工作表明量子信号处理算子正在快速扩展。</p>
+</li>
+<li>
+<p><strong>希尔伯特变换应用</strong>：Liu（2012）总结了希尔伯特变换的基础应用[12]，Derviskadic等人（2020）展示了其在电力系统动态相量建模中的关键作用[13]，Purves（2014）、Zappalà等人（2016）分别探讨了地震学和气候建模中的应用[14][15][16]。</p>
+</li>
+<li>
+<p><strong>量子非线性操作限制</strong>：Lomont（2003）证明量子卷积和相关算法物理上不可能实现[21]，Holmes等人（2023）和Pfeffer（2024）指出任意量子态卷积成功概率至多O(1/N)[22][23]。</p>
+</li>
+</ul>
+<p><strong>研究缺口</strong>：尽管量子信号处理算子族不断扩展，但希尔伯特变换——经典信号分析中最基础且应用最广泛的算子之一——在量子框架下缺乏高效实现。经典算法依赖的卷积定理（FFT→逐点乘法→IFFT）在量子计算中面临根本性障碍：量子力学线性性禁止确定性的任意态逐点乘法，而任意卷积成功概率极低（O(1/N)）。</p>
+<h3 id="13-objectives-hypothesespropositions">1.3. 研究目标与核心假设/命题 (Objectives &amp; Hypotheses/Propositions)</h3>
+<p><strong>研究目标</strong>：为任意d维离散希尔伯特变换提供高效的量子电路实现，实现相比经典算法的指数级或二次方加速。</p>
+<p><strong>核心假设/命题</strong>：
+1. 希尔伯特变换在频域的结构化特性（DC分量移除+符号翻转）可以被分解为量子可实现的子操作。
+2. 通过后选择机制可以绕过离散希尔伯特变换的非酉性限制（DC分量投影移除）。
+3. 符号翻转可以通过对量子比特最高有效位的简单Pauli-Z操作实现，无需复杂的逐点乘法。
+4. 该方法在任意维度d下可推广，复杂度仅线性依赖于d、对数依赖于N。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="2-研究设计与方法-methodology">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>2. 研究设计与方法 (Methodology)</h2>
+            </div>
+            <div class="prose"><h3 id="21-research-paradigm-methodology">2.1. 研究范式与方法论 (Research Paradigm &amp; Methodology)</h3>
+<p>本研究采用<strong>构建式研究（Constructive Research）范式</strong>，这是量子算法设计的标准方法论。研究路径包括：
+1. <strong>理论构建</strong>：从希尔伯特变换的数学定义出发，分析其在频域的结构特性。
+2. <strong>算法设计</strong>：基于频域特性设计量子电路，将经典操作映射到量子门序列。
+3. <strong>复杂度分析</strong>：严格证明电路深度、规模和量子比特数需求。
+4. <strong>数值验证</strong>：使用IBM Qiskit模拟器在多个应用场景验证算法有效性。</p>
+<p>方法论的核心在于将"不可能的任意态逐点乘法"问题转化为两个可量子实现的"结构化操作"——DC分量投影移除和符号位翻转，这是本研究的关键创新。</p>
+<h3 id="22-data-source-sample">2.2. 数据来源与样本 (Data Source &amp; Sample)</h3>
+<p>研究使用三类数据进行验证：</p>
+<ol>
+<li><strong>标准解析测试函数</strong>：选用文献[31]中的标准测试函数f(x) = sin(x)/(1+x⁴)，因其结合了振荡行为和衰减特性，且具有已知的解析希尔伯特变换作为真值：
+   Hf(x) = (e^(-1/√2)cos(1/√2) + e^(-1/√2)sin(1/√2)x² - cos x) / (1+x⁴)</li>
+</ol>
+<p>采样参数：N=128点，中心化x=0，步长h=0.01，使用7个数据量子比特+1个辅助量子比特。</p>
+<ol start="2">
+<li>
+<p><strong>电力系统故障数据</strong>：来自IEEE数据门户的大型9端HVDC-380kV交流电网数据[35]。测试场景包含两个相继发生的极对地故障（t≈7s和t≈9s，持续时间分别为2ms和5ms），用于验证瞬时幅度提取和故障定位能力。</p>
+</li>
+<li>
+<p><strong>图像处理数据</strong>：1024×1024灰度棋盘图像，用于验证二维希尔伯特变换在角点检测中的有效性。编码使用n=20个数据量子比特+2个辅助量子比特。</p>
+</li>
+</ol>
+<h3 id="23-operationalization-measurement">2.3. 操作化与测量 (Operationalization &amp; Measurement)</h3>
+<p><strong>算法核心模块</strong>：
+1. <strong>QFT模块</strong>：每个n量子比特QFT使用O(n²)个单/双量子比特门，深度O(n)[1][2]。
+2. <strong>DC滤波模块</strong>：每个n控制X门使用O(n²)个基本门，深度O(n)，无需额外辅助量子比特[3][4]。
+3. <strong>相位翻转模块</strong>：对每个寄存器的最高有效位应用Pauli-Z门，深度O(1)。</p>
+<p><strong>评估指标</strong>：
+1. <strong>保真度（Fidelity）</strong>：F = |⟨ψ_ref|H[f]⟩|²，其中ψ_ref为经典制备的参考态（已归一化）。保真度接近1表示量子实现与经典结果精确一致。
+2. <strong>电路复杂度</strong>：单量子比特旋转门和CNOT门的总数量。
+3. <strong>资源对比</strong>：量子电路操作数 vs 经典FFT浮点运算数。</p>
+<p><strong>理论证明</strong>：
+- 引理1证明电路存在性及复杂度上界
+- 引理2证明后选择成功概率=1-p（p为DC分量频谱能量占比）
+- 定理1证明端到端时间复杂度</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="3-结果与发现-results-findings">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>3. 结果与发现 (Results &amp; Findings)</h2>
+            </div>
+            <div class="prose"><h3 id="31-overview-of-key-findings">3.1. 主要发现概述 (Overview of Key Findings)</h3>
+<p><strong>理论结果</strong>：
+1. <strong>电路复杂度</strong>：实现了深度O(d log N)、规模O(d log²N)的量子电路，使用dn+1个量子比特（支持中途测量时）或dn+d个量子比特（不支持时）。</p>
+<ol start="2">
+<li>
+<p><strong>加速效果</strong>：相比最佳经典算法O(N^d log N)，量子方法实现了指数级门操作减少。对于估计k个输出分量，端到端成本为O(kd log N/ε)（使用振幅估计），相比经典的O(kN^d)实现二次方加速。</p>
+</li>
+<li>
+<p><strong>成功概率</strong>：后选择成功概率=1-p，其中p为输入信号DC分量频谱能量占比。对于典型信号，p值较小，成功概率较高。</p>
+</li>
+</ol>
+<p><strong>数值结果</strong>：
+1. <strong>方法有效性验证</strong>：标准测试函数f(x)=sin(x)/(1+x⁴)的量子希尔伯特变换输出保真度F &gt; 1-1.5×10⁻¹⁰，与经典FFT结果达到浮点精度完全一致。</p>
+<ol start="2">
+<li>
+<p><strong>电力系统故障检测</strong>：量子希尔伯特变换精确捕获了HVDC电网中的快速多故障事件。瞬时幅度提取揭示了与故障发生时间精确吻合的电流波形突变，实现了准确的时空调定位。量子电路仅使用1,565个旋转门和CNOT，而经典Cooley-Tukey FFT及逆FFT需要至少4,915,200次浮点运算。</p>
+</li>
+<li>
+<p><strong>图像角点检测</strong>：二维量子希尔伯特变换正确识别了1024×1024棋盘图像的所有64个角点。量子电路使用1,590个旋转和CNOT原语，而经典可分离2D FFT加正交滤波需要约2.1×10⁸次实运算。</p>
+</li>
+</ol>
+<h3 id="32-interpretation-of-key-data-figures">3.2. 关键数据与图表解读 (Interpretation of Key Data &amp; Figures)</h3>
+<p><strong>图2（方法有效性验证）</strong>：
+- <strong>展示内容</strong>：测试函数f(x)=sin(x)/(1+x⁴)的经典FFT希尔伯特变换结果与量子希尔伯特变换结果的对比。
+- <strong>揭示关系</strong>：量子实现与经典结果在浮点精度内完全一致，验证了算法的正确性。
+- <strong>关键数据</strong>：保真度F &gt; 1-1.5×10⁻¹⁰，表明量子算法可以精确复现经典希尔伯特变换。</p>
+<p><strong>图3（电力系统故障检测）</strong>：
+- <strong>展示内容</strong>：9端HVDC-380kV电网中两个相继故障（t≈7s和t≈9s）的电流波形及其瞬时幅度提取结果。
+- <strong>揭示关系</strong>：瞬时幅度（IA）提取揭示了与故障发生时间精确吻合的突变，证明量子希尔伯特变换在动态相量分析中的有效性。
+- <strong>关键数据</strong>：量子电路1,565个门操作 vs 经典4,915,200次浮点运算，减少超过3000倍。</p>
+<p><strong>图4（图像角点检测）</strong>：
+- <strong>展示内容</strong>：量子希尔伯特变换的绝对振幅正确检测出棋盘图像的所有64个角点。
+- <strong>揭示关系</strong>：希尔伯特变换的相位效应可以精确识别图像中的角点特征，验证了二维扩展的有效性。
+- <strong>关键数据</strong>：量子电路1,590个门操作 vs 经典2.1×10⁸次运算，减少超过100,000倍。</p>
+<p><strong>表I（复杂度对比）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>变换成本</th>
+<th>端到端成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经典（最佳已知）</td>
+<td>O(N^d log N)</td>
+<td>O(min(N^d log N^d, kN^d))</td>
+</tr>
+<tr>
+<td>量子（本研究）</td>
+<td>O(d log²N)</td>
+<td>O(kd log N/ε)</td>
+</tr>
+</tbody>
+</table>
+<p>该表清晰展示了量子方法在变换成本上的指数级优势（N^d → log N）和在端到端成本上的二次方加速。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="4-讨论-discussion">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>4. 讨论 (Discussion)</h2>
+            </div>
+            <div class="prose"><h3 id="41-in-depth-interpretation-of-results">4.1. 结果的深度解读 (In-depth Interpretation of Results)</h3>
+<p>本研究的核心发现揭示了量子计算在信号处理领域的深层潜力。希尔伯特变换在经典框架下需要O(N^d log N)操作，这一成本来自于快速傅里叶变换及其逆变换的组合。量子方法的突破在于：</p>
+<ol>
+<li>
+<p><strong>指数级门操作减少</strong>：从O(N^d log N)降至O(d log²N)，这不仅仅是改进，而是范式转变。当N=1024、d=2时，经典需要约10⁶次操作，量子仅需数百个门操作。</p>
+</li>
+<li>
+<p><strong>理论突破的实质</strong>：Lomont（2003）证明量子卷积不可能实现，但本研究表明希尔伯特变换在频域的特殊结构（简单符号翻转）使其成为量子可实现的例外情况。这一发现暗示其他具有类似频域结构的经典算子也可能存在高效量子实现。</p>
+</li>
+<li>
+<p><strong>非酉性问题的解决</strong>：离散希尔伯特变换因DC分量移除而非酉，理论上不能直接映射到量子电路。后选择机制巧妙绕过了这一限制，代价是成功概率1-p。对于实际应用，这意味着需要多次重复实验，但振幅估计技术可将成本从O(1/ε²)降至O(1/ε)。</p>
+</li>
+</ol>
+<h3 id="42-theoretical-contributions">4.2. 理论贡献 (Theoretical Contributions)</h3>
+<p>本研究对量子信号处理理论做出三项重要贡献：</p>
+<ol>
+<li>
+<p><strong>拓展量子算子族</strong>：填补了量子信号处理工具箱中希尔伯特变换这一关键空白。希尔伯特变换在非平稳信号分析中的独特地位（瞬时信息提取、无需基函数选择）使其成为比傅里叶变换更强大的工具，其在量子框架下的实现为量子信号处理开辟了新方向。</p>
+</li>
+<li>
+<p><strong>证明结构化频域操作的量子可实现性</strong>：研究表明，经典信号处理中需要逐点乘法的操作，如果其在频域具有简单结构（如希尔伯特变换的符号翻转），可以通过量子比特编码巧妙实现。这一发现为其他类似算子的量子化提供了方法论指导。</p>
+</li>
+<li>
+<p><strong>建立后选择在非酉变换中的作用</strong>：首次系统地将后选择机制用于处理离散变换的非酉性，为其他非酉量子算法设计提供了范例。</p>
+</li>
+</ol>
+<h3 id="43-practical-implications">4.3. 实践启示 (Practical Implications)</h3>
+<p>研究成果对多个应用领域具有重要意义：</p>
+<ol>
+<li>
+<p><strong>电力系统控制</strong>：动态相量分析和故障检测是现代电网防止停电的关键。量子希尔伯特变换可以在毫秒级故障事件中实现瞬时幅度提取，支持故障识别、定位和缓解。研究显示，量子电路比经典FFT减少超过3000倍操作，这对于实时电网保护系统具有重要意义。</p>
+</li>
+<li>
+<p><strong>图像处理</strong>：二维量子希尔伯特变换在角点检测中表现出色，可扩展到边缘检测和包络检测。量子电路比经典方法减少超过100,000倍操作，为大规模图像处理提供了新路径。</p>
+</li>
+<li>
+<p><strong>地震信号分析</strong>：三维希尔伯特变换在地震成像中的应用可从本研究的d维算法中直接获益，为地下结构探测提供更高效的分析工具。</p>
+</li>
+<li>
+<p><strong>量子机器学习</strong>：希尔伯特变换作为特征提取和信号预处理工具，其量子实现可嵌入更大的量子算法中作为子程序，潜在提升整个算法的效率。</p>
+</li>
+</ol>
+<h3 id="44-limitations-future-research">4.4. 局限性与未来研究 (Limitations &amp; Future Research)</h3>
+<p>本研究存在以下局限性：</p>
+<ol>
+<li>
+<p><strong>状态制备假设</strong>：研究假设输入状态|f⟩可以高效制备（如通过矩阵乘积态或作为更大量子算法的输出）。对于任意输入，状态制备可能需要额外成本。</p>
+</li>
+<li>
+<p><strong>后选择成功概率</strong>：算法成功依赖于DC分量能量占比p较小。对于DC分量占主导的信号，后选择可能需要大量重复实验。</p>
+</li>
+<li>
+<p><strong>硬件实现验证</strong>：研究基于IBM Qiskit模拟器，实际量子硬件上的噪声、退相干和门误差可能影响性能。</p>
+</li>
+<li>
+<p><strong>输出读取限制</strong>：虽然变换本身效率高，但完整读取所有N^d个输出分量仍需指数时间。算法的指数加速主要体现在作为子程序使用或估计少量输出分量时。</p>
+</li>
+</ol>
+<p><strong>未来研究方向</strong>：
+1. 将量子希尔伯特变换集成到数据密集型应用（如地震信号分析、电网动态保护）中，测试端到端性能。
+2. 在中等规模量子硬件上测试算法鲁棒性，研究误差缓解技术。
+3. 探索其他具有结构化频域特性的经典算子的量子化可能性。
+4. 研究如何在输入状态制备成本和变换效率之间取得最优平衡。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="5-结论-conclusion">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>5. 结论 (Conclusion)</h2>
+            </div>
+            <div class="prose"><p>本研究首次实现了任意d维离散希尔伯特变换的高效量子电路，通过创新性地将"不可能的逐点乘法"分解为DC分量隔离和符号位编码两个量子可实现的子操作，在O(d log N)深度和O(d log²N)规模内完成了经典需要O(N^d log N)操作的变换。</p>
+<p>数值仿真在三个应用场景中验证了算法有效性：标准测试函数实现浮点精度一致（保真度&gt;1-1.5×10⁻¹⁰），电力系统故障检测减少超过3000倍操作，图像角点检测减少超过100,000倍操作。理论证明相比最佳经典算法可实现高达二次方的端到端加速。</p>
+<p>这一成果填补了量子信号处理工具箱的关键空白，为电力系统控制、地震信号分析、图像处理等数据密集型应用开辟了量子加速路径，同时为其他结构化频域算子的量子化提供了方法论范例。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="6-核心参考文献-core-references">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>6. 核心参考文献 (Core References)</h2>
+            </div>
+            <div class="prose"><ol>
+<li>
+<p><strong>P. Shor (1994)</strong>. "Algorithms for quantum computation: discrete logarithms and factoring." <em>Proceedings 35th Annual Symposium on Foundations of Computer Science</em>, pp. 124–134. — 奠定量子傅里叶变换在量子算法中的核心地位。</p>
+</li>
+<li>
+<p><strong>A. W. Harrow, A. Hassidim, S. Lloyd (2009)</strong>. "Quantum algorithm for linear systems of equations." <em>Physical Review Letters</em>, vol. 103, no. 15. — 展示量子算法在数值计算中的指数加速潜力。</p>
+</li>
+<li>
+<p><strong>C. Lomont (2003)</strong>. "Quantum convolution and quantum correlation algorithms are physically impossible." — 揭示量子非线性操作的根本限制，构成本研究的理论背景。</p>
+</li>
+<li>
+<p><strong>A. Derviskadic, G. Frigo, M. Paolone (2020)</strong>. "Beyond phasors: Modeling of power system signals using the Hilbert transform." <em>IEEE Transactions on Power Systems</em>, vol. 35, no. 4, pp. 2971–2980. — 希尔伯特变换在电力系统中的关键应用，构成本研究的实践背景。</p>
+</li>
+<li>
+<p><strong>R. Bilato, O. Maj, M. Brambilla (2014)</strong>. "An algorithm for fast Hilbert transform of real functions." <em>Advances in Computational Mathematics</em>, vol. 40, no. 5–6, pp. 1159–1168. — 提供经典快速希尔伯特变换基准和标准测试函数，用于本研究的方法验证。</p>
+</li>
+</ol></div>
+          </section>
+
+
+
+
+      </main>
+
+      <footer class="site-footer">
+        <p>Efficient Quantum Circuits for the Hilbert Transform</p>
+      </footer>
+    </div>
+
+    <script src="assets/main.js"></script>
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['$', '$'], ['\\\\(', '\\\\)']] },
+        svg: { fontCache: 'global' }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  </body>
+</html>
